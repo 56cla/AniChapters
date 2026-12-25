@@ -1,0 +1,36 @@
+name: Prepare release files for review
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*', '7.*']
+permissions:
+  contents: read
+jobs:
+  windows:
+    uses: ./.github/workflows/build-windows.yml
+  linux:
+    uses: ./.github/workflows/build-linux.yml
+  review:
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: AniChapters-*
+          merge-multiple: true
+          path: review
+      - name: Check version and generate one manifest
+        run: |
+          version=$(awk -F'"' '/^VERSION = /{print $2}' src/anichapters/core/project.py)
+          test -n "$version"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
+          cd review
+          sha256sum --check SHA256SUMS
+          sha256sum "AniChapters-Setup-$version-x64.exe" "AniChapters-$version-amd64.deb" "AniChapters-$version-x86_64.AppImage" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Release-review
+          path: review/
+          if-no-files-found: error

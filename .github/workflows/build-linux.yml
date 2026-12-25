@@ -1,0 +1,60 @@
+name: Build and test Linux packages
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      QT_QPA_PLATFORM: offscreen
+      ANICHAPTERS_HOME: ${{ github.workspace }}/build/test-profile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y squashfs-tools desktop-file-utils ffmpeg mkvtoolnix libegl1 libgl1 libopengl0 libgssapi-krb5-2 libatomic1 libpulse0 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 libxcb-xinerama0 libxcb-render-util0
+          python -m pip install uv pyelftools numpy==2.5.5 requests==2.34.2 PySide6==6.10.3 rapidfuzz==4.0.1 watchdog==7.1.1 pytest
+      - name: Run regression tests
+        run: python -m pytest -q
+      - name: Build both packages from the same files
+        run: |
+          python packaging/linux/build_appimage.py build/linux
+          python packaging/linux/build_deb.py build/linux --reuse
+      - name: Check the portable app and batch export
+        run: |
+          PYTHONPATH=src python -m tests.demo build/demo
+          image=$(find build/linux -maxdepth 1 -name '*.AppImage' -print -quit)
+          "$image" --appimage-extract-and-run --self-test
+          "$image" --appimage-extract-and-run --batch --out build/out build/demo
+          python -c 'import json; data=json.load(open("build/out/report.json")); assert len(data)==3 and sum(bool(e["xml"]) for e in data)==2 and data[2]["review"]==["OP missing"]'
+      - name: Install and test the Debian package
+        run: |
+          dpkg-deb --info build/linux/*.deb
+          sudo apt-get install -y ./build/linux/*.deb
+          desktop-file-validate /usr/share/applications/anichapters.desktop
+          anichapters --self-test
+          sudo apt-get remove -y anichapters
+          test ! -e /usr/bin/anichapters
+          test ! -e /usr/share/applications/anichapters.desktop
+          test ! -e /opt/anichapters/AppRun
+          cd build/linux
+          sha256sum *.AppImage *.deb > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AniChapters-Linux-x86_64
+          if-no-files-found: error
+          path: |
+            build/linux/*.AppImage
+            build/linux/*.deb
+            build/linux/SHA256SUMS

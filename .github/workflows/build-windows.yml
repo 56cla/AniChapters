@@ -1,0 +1,35 @@
+name: Build and test Windows installer
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    env:
+      QT_QPA_PLATFORM: offscreen
+      ANICHAPTERS_HOME: ${{ github.workspace }}/build/test-profile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tools
+        shell: pwsh
+        run: |
+          choco install nsis ffmpeg mkvtoolnix -y --no-progress
+          if ($LASTEXITCODE) { throw 'Missing build tools' }
+          "${env:ProgramFiles(x86)}\NSIS" >> $env:GITHUB_PATH
+          "$env:ProgramFiles\MKVToolNix" >> $env:GITHUB_PATH
+          python -m pip install PySide6==6.10.3 numpy==2.5.5 requests==2.34.2 rapidfuzz==4.0.1 watchdog==7.1.1 pytest pyinstaller==6.22.3
+      - name: Verify media tools
+        run: Get-Command makensis,ffmpeg,ffprobe,mkvmerge,mkvextract,mkvpropedit -ErrorAction Stop
+      - run: python -m pytest -q
+      - run: ./packaging/windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AniChapters-Windows-x64
+          path: AniChapters-Setup-*-x64.exe
+          if-no-files-found: error

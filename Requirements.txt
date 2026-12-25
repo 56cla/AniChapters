@@ -1,2 +1,10 @@
-numpy
-requests
+numpy>=2.0,<3
+PySide6>=6.8,<6.11
+requests>=2.32,<3
+librosa>=0.10,<1
+audioread>=3,<4
+scipy>=1.14,<2
+matplotlib>=3.9,<4
+
+rapidfuzz>=3,<5
+watchdog>=6,<8

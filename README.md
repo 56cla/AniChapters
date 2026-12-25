@@ -1,79 +1,47 @@
-<img width="823" height="757" alt="{A20A2649-1E2E-432D-B8AB-443A55C0C202}" src="https://github.com/user-attachments/assets/b159e4a9-a3af-4f7b-a80c-1db9ba2cf528" />
+<p align="center"><img src="assets/icons/app_icon_256.png" width="80" alt="AniChapters"></p>
 
-# AniChapters
+<h1 align="center">AniChapters</h1>
+<p align="center">Find openings and endings, check the timing and save chapters without re-encoding your videos.</p>
 
-Automatic anime OP/ED detection and MKV chapter generator.
+<p align="center">
+<img alt="Platform" src="https://img.shields.io/badge/desktop-Windows%20%7C%20Linux-345bd5">
+<img alt="Release" src="https://img.shields.io/github/v/release/56cla/AniChapters">
+<img alt="Downloads" src="https://img.shields.io/github/downloads/56cla/AniChapters/total">
+<img alt="License" src="https://img.shields.io/badge/license-MIT-13796b">
+</p>
 
-AniChapters analyzes the audio of your local anime episodes, detects the Opening and Ending segments, and generates MKV-compatible chapter files automatically.
+<p align="center"><a href="https://github.com/56cla/AniChapters/releases">Download for Windows</a> · <a href="https://github.com/56cla/AniChapters/releases">Download for Linux</a> · <a href="docs/installation.md">Installation guide</a></p>
 
----
+![Three sample episodes with two ready to save and one awaiting review](assets/screenshots/chapters.png)
 
-## Features
+## From a folder to a chaptered episode
 
-- Automatic OP/ED detection using audio correlation
-- Fetches theme songs directly from [animethemes.moe](https://animethemes.moe)
-- Generates MKV-compatible XML chapter files
-- Chapter review and manual editing before export
-- Merge chapters into MKV files via mkvmerge
-- Optional in-place editing using mkvpropedit
-- Theme cache per series for faster re-analysis
-- Batch processing for multiple episodes at once
+1. **Add a folder.** AniChapters groups episodes by series. Check the title and season on each card.
+2. **Analyze.** Match against AnimeThemes or compare repeated audio across episodes locally. The analyzer ignores chapters embedded in the source.
+3. **Review the exceptions.** Open **Needs review** to inspect missing or uncertain matches. Adjust the boundaries on the timeline.
+4. **Save.** Choose **Keep both** to create a separate MKV. **Replace original** updates MKV, MP4, MOV or M4V after confirmation. You can also export XML.
 
----
+<details><summary>See the workflow with sample timings</summary>
 
-## Download
+![From importing sample files to reviewing chapters in dark and light mode](assets/screenshots/workflow.gif)
 
-Download the latest release from the [Releases](../../releases) page.  
-Extract the ZIP and run **AniChapters.exe** — no installation required.
+</details>
 
----
+## Choose your build
 
-## How to Use
+| Platform | Download | Requirements |
+| --- | --- | --- |
+| Windows x64 | Setup.exe | FFmpeg and MKVToolNix |
+| Debian / Ubuntu amd64 | .deb | Install with apt to resolve dependencies |
+| Linux x86_64 | AppImage | FFmpeg, MKVToolNix and desktop libraries |
 
-1. Run **AniChapters.exe**
-2. Click **Add…** and select your anime episodes
-3. Click **Search & Fetch…** and select your anime from the results
-4. Click **Analyze All** and wait for detection to finish
-5. Click **Review** to check and edit the detected chapters
-6. Click **Merge MKV** to embed chapters into your video files
+Choose the matching file in [Releases](https://github.com/56cla/AniChapters/releases). Check SHA256SUMS before installing.
 
----
+## Manage a library
 
-## Requirements
+- Watch nested folders, select an action for new arrivals and queue multiple series. [Automation](docs/automation.md)
+- Choose chapter names, inspect confidence scores and learn the shortcuts. [Detection and review](docs/detection.md)
+- Use a local library or connect an optional Supabase project. [Data and privacy](docs/database.md)
+- Clear downloads and manage XML files separately. [Troubleshooting](docs/troubleshooting.md)
 
-The following external tools must be available in your system PATH or placed in the same folder as the exe:
-
-| Tool | Required | Purpose |
-|------|----------|---------|
-| ffmpeg | ✅ Yes | Audio extraction |
-| ffprobe | ✅ Yes | Video metadata |
-| mkvmerge | ✅ Yes | Chapter merging |
-| mkvpropedit | ⬜ Optional | In-place chapter editing |
-
-**FFmpeg** → [ffmpeg.org](https://ffmpeg.org/download.html)  
-**MKVToolNix** (includes mkvmerge + mkvpropedit) → [mkvtoolnix.download](https://mkvtoolnix.download)
-
----
-
-## Running from Source
-
-```bash
-git clone https://github.com/56cla/AniChapters
-cd AniChapters
-pip install -r Requirements.txt
-python main.py
-```
-
----
-
-## Notes
-
-- Themes are cached in a `.themes` folder next to your video files. Use **Clear Cache** in the app to delete them.
-- Some episodes may require manual review if the OP/ED differs between episodes.
-- AniChapters does **not** download anime — it only analyzes video files you already have.
-
----
-
-## License
-
-MIT License
+[Build from source](docs/development.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/56cla/AniChapters/issues/new) · [MIT license](LICENSE)
